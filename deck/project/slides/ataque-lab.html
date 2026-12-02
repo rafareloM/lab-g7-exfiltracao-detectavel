@@ -1,0 +1,55 @@
+<section id="ataque-lab" data-transition="fade">
+  <p class="eyebrow">O ataque no nosso lab</p>
+  <h2>Origem na estação · caminho pelo gateway · alvo in-VPC</h2>
+
+  <div class="row" style="margin-top:72px;align-items:center;gap:20px;">
+    <div class="card card-red" style="flex:1;text-align:center;">
+      <h3 style="color:var(--red);">estacao-lan</h3>
+      <p class="mono" style="font-size:26px;margin-top:8px;">10.0.2.20</p>
+      <p style="margin-top:12px;">Atacante<br>scapy · dig · ping</p>
+    </div>
+    <x-shape kind="arrow-right" style="width:120px;height:56px;background:var(--cyan);flex:0 0 120px;"></x-shape>
+    <div class="card card-cyan" style="flex:1.2;text-align:center;">
+      <h3 style="color:var(--cyan);">gateway</h3>
+      <p class="mono" style="font-size:26px;margin-top:8px;">.0.10 / .1.10 / .2.10</p>
+      <p style="margin-top:12px;">nftables + Suricata<br><b>ponto de observação</b></p>
+    </div>
+    <x-shape kind="arrow-right" style="width:120px;height:56px;background:var(--cyan);flex:0 0 120px;"></x-shape>
+    <div class="card" style="flex:1;text-align:center;">
+      <h3>web-dmz</h3>
+      <p class="mono" style="font-size:26px;margin-top:8px;">10.0.1.20</p>
+      <p style="margin-top:12px;">Alvo in-VPC<br>(tráfego encaminhado)</p>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:44px;">
+    <div class="card card-blue">
+      <h3 style="color:var(--blue);">Caminho e escopo</h3>
+      <p>Tudo parte da <b>estação (10.0.2.20)</b> e atravessa o gateway. O alvo é
+      <b>in-VPC</b> e <b>encaminhado</b> (chain <span class="mono">forward</span>), então
+      o Suricata inspeciona. DNS legítimo vai ao resolver autorizado
+      <span class="mono">10.0.0.2</span>. <b>Nada sai da VPC.</b></p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--amber);font-size:21px;">run_attack.sh — execução real (estação)</h3>
+      <p class="code" style="margin-top:6px;font-size:15px;line-height:1.5;">
+17:26:09 <span class="g">G7 ATTACK START</span> origem=10.0.2.20<br>
+17:26:49 FASE 2 DNS tunnel scapy → 10.0.1.20:53 · <b>200</b> consultas<br>
+17:27:21 FASE 3 DNS dig → resolver 10.0.0.2 · <b>200</b> consultas<br>
+17:27:57 FASE 4 ICMP covert → 10.0.1.20 · <b>300</b> pacotes 180B<br>
+17:28:29 <span class="g">G7 ATTACK END</span>
+      </p>
+    </div>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    2 min. Este e o mapa do ataque. Tudo comea na estacao-lan, 10.0.2.20 — nao ha Kali
+    externo, a propria estacao e o atacante. O trafego atravessa o gateway, que roda
+    nftables e Suricata e e o nosso ponto de observacao. O alvo e o web-dmz, dentro da
+    VPC, porque assim o trafego e encaminhado e o Suricata o inspeciona. Importante para
+    a banca: nada sai da VPC; o resolver 10.0.0.2 e in-VPC e autorizado; o "coletor" do
+    tunel e o proprio gateway. Respeitamos a regra de ouro de escopo.
+  </aside>
+</section>

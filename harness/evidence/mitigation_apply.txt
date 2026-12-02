@@ -1,0 +1,12 @@
+[2026-12-02 17:38:37+0000] Validando sintaxe de /opt/lab-g7/mitigation/nftables-g7-mitigated.conf ...
+[2026-12-02 17:38:37+0000] Aplicando mitigacao ...
+[2026-12-02 17:38:37+0000] OK. Regras de saida ativas. Contadores zerados:
+		iifname "ens7" ip daddr 10.0.0.2 udp dport 53 counter packets 0 bytes 0 accept
+		iifname "ens7" ip daddr 10.0.0.2 tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "ens7" udp dport 53 counter packets 0 bytes 0 log prefix "DNS-EGRESS-DROP " drop
+		iifname "ens7" tcp dport 53 counter packets 0 bytes 0 log prefix "DNS-EGRESS-DROP " drop
+		iifname "ens7" icmp type echo-request limit rate 10/second burst 20 packets counter packets 0 bytes 0 accept
+		iifname "ens7" icmp type echo-request counter packets 0 bytes 0 log prefix "ICMP-RATE-DROP " drop
+
+>>> Agora repita o ataque na estacao e rode collect_evidence.sh para comparar.
+

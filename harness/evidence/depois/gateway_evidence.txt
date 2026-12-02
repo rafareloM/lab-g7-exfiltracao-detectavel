@@ -1,0 +1,165 @@
+==============================================================
+ G7 - COLETA DE EVIDENCIAS (gateway)   2026-12-02 17:48:16+0000
+ Saida: /opt/lab-g7/evidence/gw-20261202-174816
+==============================================================
+
+Resumo rapido:
+  DNS-EGRESS-DROP (contagem no kernel log): 400
+  ICMP-RATE-DROP  (contagem no kernel log): 161
+  Alertas G7 no fast.log:                   35
+
+Evidencias em: /opt/lab-g7/evidence/gw-20261202-174816
+total 52
+-rw-r--r-- 1 root root 18067 Dec  2 17:48 1-kernel-drops.txt
+-rw-r--r-- 1 root root  1548 Dec  2 17:48 1-nftables-ruleset.txt
+-rw-r--r-- 1 root root  5038 Dec  2 17:48 2-suricata-alerts-g7.json
+-rw-r--r-- 1 root root  4200 Dec  2 17:48 2-suricata-dns.json
+-rw-r--r-- 1 root root  6973 Dec  2 17:48 2-suricata-fast.txt
+-rw-r--r-- 1 root root   298 Dec  2 17:48 3-wazuh-info.txt
+=================== EVIDENCE DIR: /opt/lab-g7/evidence/gw-20261202-174816 ===================
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-174816/1-kernel-drops.txt
+### Linhas de bloqueio no log do kernel (ultimas 80) - 2026-12-02 17:48:16+0000
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=39662 SEQ=167 
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=48291 SEQ=169 
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=8114 SEQ=170 
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=36065 SEQ=172 
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=20601 SEQ=174 
+Dec 02 17:47:43 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21265 SEQ=175 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=54160 SEQ=177 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=57741 SEQ=179 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=9229 SEQ=180 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=6366 SEQ=182 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=2573 SEQ=184 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=5857 SEQ=185 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=54043 SEQ=187 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=3832 SEQ=189 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=54175 SEQ=190 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=236 SEQ=192 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=9994 SEQ=194 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=13978 SEQ=195 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=19440 SEQ=197 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=16565 SEQ=199 
+Dec 02 17:47:44 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=25052 SEQ=200 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=19736 SEQ=202 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=26513 SEQ=204 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=43787 SEQ=205 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=441 SEQ=207 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=62507 SEQ=209 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21188 SEQ=210 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=35058 SEQ=212 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=51292 SEQ=214 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=42703 SEQ=215 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=25726 SEQ=217 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=58895 SEQ=219 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=62433 SEQ=220 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=54168 SEQ=222 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=42616 SEQ=224 
+Dec 02 17:47:45 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=20734 SEQ=225 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=41145 SEQ=227 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=55611 SEQ=229 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=31260 SEQ=230 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=41143 SEQ=232 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=42063 SEQ=234 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=6054 SEQ=235 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=25006 SEQ=237 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=23872 SEQ=239 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=56552 SEQ=240 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=57747 SEQ=242 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21505 SEQ=244 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=50949 SEQ=245 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=43694 SEQ=247 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=50914 SEQ=249 
+Dec 02 17:47:46 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=12401 SEQ=250 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=10444 SEQ=252 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=45835 SEQ=254 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=59486 SEQ=255 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=27108 SEQ=257 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=24534 SEQ=259 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=27730 SEQ=260 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=62311 SEQ=262 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=51401 SEQ=264 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21304 SEQ=265 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=12976 SEQ=267 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=48394 SEQ=269 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21438 SEQ=270 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=12677 SEQ=272 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=26709 SEQ=274 
+Dec 02 17:47:47 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=14735 SEQ=275 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=21859 SEQ=277 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=38180 SEQ=279 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=39447 SEQ=280 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=27910 SEQ=282 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=34932 SEQ=284 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=46364 SEQ=285 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=50347 SEQ=287 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=62599 SEQ=289 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=35709 SEQ=290 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=54329 SEQ=292 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=56303 SEQ=294 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=63362 SEQ=295 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=9862 SEQ=297 
+Dec 02 17:47:48 ip-10-0-0-10 kernel: ICMP-RATE-DROP IN=ens7 OUT=ens6 MAC=02:ff:e1:ad:7b:3f:02:ff:d6:9b:cb:f5:08:00 SRC=10.0.2.20 DST=10.0.1.20 LEN=208 TOS=0x00 PREC=0x00 TTL=63 ID=1 PROTO=ICMP TYPE=8 CODE=0 ID=52705 SEQ=299 
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-174816/1-nftables-ruleset.txt
+### DATA: 2026-12-02 17:48:16+0000
+### === nft list ruleset (com contadores) ===
+table inet filter {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		iifname "ens7" ip daddr 10.0.0.2 udp dport 53 counter packets 0 bytes 0 accept
+		iifname "ens7" ip daddr 10.0.0.2 tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "ens7" udp dport 53 counter packets 200 bytes 17600 log prefix "DNS-EGRESS-DROP " drop
+		iifname "ens7" tcp dport 53 counter packets 0 bytes 0 log prefix "DNS-EGRESS-DROP " drop
+		iifname "ens7" icmp type echo-request limit rate 10/second burst 20 packets counter packets 159 bytes 30592 accept
+		iifname "ens7" icmp type echo-request counter packets 161 bytes 33488 log prefix "ICMP-RATE-DROP " drop
+		ct state established,related accept
+		iifname "ens7" accept
+		iifname "ens6" ip daddr 10.0.2.30 tcp dport { 1514, 1515 } accept
+		iifname "ens6" oifname "ens7" log prefix "DMZ-LAN-DROP " drop
+		iifname "ens6" oifname "ens5" accept
+		iifname "ens5" ip daddr 10.0.1.20 tcp dport 80 accept
+		iifname "ens5" ip daddr 10.0.2.30 tcp dport 443 accept
+		log prefix "FWD-DROP "
+	}
+
+	chain ips {
+		type filter hook forward priority filter + 10; policy accept;
+		queue flags bypass to 0
+	}
+}
+table ip nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "ens5" tcp dport 80 dnat to 10.0.1.20:80
+		iifname "ens5" tcp dport 8443 dnat to 10.0.2.30:443
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "ens5" masquerade
+	}
+}
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-174816/2-suricata-alerts-g7.json
+{"time":"2026-12-02T17:27:57.292154+0000","src":"10.0.2.20","dst":null,"sid":1000012,"sig":"LAB G7 - ICMP with large payload (covert channel)"}
+{"time":"2026-12-02T17:27:59.092494+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:01.092521+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:03.100181+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:05.111308+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:07.111279+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:07.311277+0000","src":"10.0.2.20","dst":null,"sid":1000012,"sig":"LAB G7 - ICMP with large payload (covert channel)"}
+{"time":"2026-12-02T17:28:09.119299+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:36:50.150606+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.206484+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.263411+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.320356+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.377666+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:51.803699+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:53.515739+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:55.225581+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:56.937673+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:58.647639+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:37:00.188383+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.245355+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.302351+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.359712+0000","src":"10.0.2.20","dst":null--output truncated--

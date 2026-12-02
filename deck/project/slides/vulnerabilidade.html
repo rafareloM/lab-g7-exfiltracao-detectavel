@@ -1,0 +1,46 @@
+<section id="vulnerabilidade" data-transition="fade">
+  <p class="eyebrow">A vulnerabilidade</p>
+  <h2>Protocolos "de confiança" viram canal de saída</h2>
+  <p class="lead" style="margin-top:28px;max-width:1500px;">
+    DNS e ICMP quase sempre têm saída liberada. Dá para esconder dados dentro deles e
+    tirá-los da rede sem abrir uma conexão óbvia — é a exfiltração por canal encoberto.
+  </p>
+
+  <div class="row" style="margin-top:64px;">
+    <div class="card card-red">
+      <h3 style="color:var(--red);">Túnel DNS</h3>
+      <p>Dados são codificados em <b>subdomínios longos</b>
+      (<span class="mono">&lt;dados-em-base32&gt;.exfil.lab.local</span>). Cada consulta
+      "vaza" um pedaço. Alto volume de nomes longos = padrão anômalo.</p>
+    </div>
+    <div class="card card-red">
+      <h3 style="color:var(--red);">Canal encoberto ICMP</h3>
+      <p>O <b>payload</b> do echo-request carrega os dados (como um
+      <span class="mono">ping -p</span>, mas grande e codificado). Parece "só um ping",
+      mas transporta informação.</p>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:36px;">
+    <div class="card card-cyan">
+      <h3 style="color:var(--cyan);">Por que é detectável</h3>
+      <p>O conteúdo é furtivo, mas o <b>padrão não</b>: nomes DNS longos/entrópicos,
+      volume fora da curva e ICMP com payload grande são assinaturas claras.</p>
+    </div>
+    <div class="card card-cyan">
+      <h3 style="color:var(--cyan);">Impacto (CWE-200)</h3>
+      <p>Exposição de informação a um ator não autorizado, contornando controles de
+      perímetro que só olham portas e conexões "normais".</p>
+    </div>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    2 min. DNS e ICMP sao protegidos por serem uteis e onipresentes, entao costumam ter
+    saida liberada. Um atacante esconde dados dentro deles. No tunel DNS, cada consulta
+    leva um pedaco dos dados codificado no subdominio. No canal ICMP, os dados vao no
+    payload do ping. O ponto-chave para o nosso trabalho: o conteudo e escondido, mas o
+    PADRAO de trafego nao e — e e justamente isso que vamos detectar. Categoria CWE-200.
+  </aside>
+</section>

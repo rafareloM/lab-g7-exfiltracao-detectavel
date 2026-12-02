@@ -1,0 +1,43 @@
+<section id="tres-pontos" data-transition="fade">
+  <p class="eyebrow">Os três pontos de evidência</p>
+  <h2>A mesma ação vista em três camadas</h2>
+
+  <div class="row" style="margin-top:56px;align-items:stretch;">
+    <div class="point">
+      <div class="n">1</div>
+      <h3 style="margin-top:8px;">Firewall · nftables</h3>
+      <p class="muted" style="font-size:27px;">Gateway · log do kernel</p>
+      <p class="code" style="font-size:22px;margin-top:8px;">sudo nft list ruleset<br>journalctl -k | grep DROP</p>
+      <p style="font-size:25px;">DNS-EGRESS-DROP <b>200</b> · ICMP-RATE-DROP <b>161</b>.</p>
+    </div>
+    <div class="point">
+      <div class="n">2</div>
+      <h3 style="margin-top:8px;">IDS/IPS · Suricata</h3>
+      <p class="muted" style="font-size:27px;">Gateway · eve.json / fast.log</p>
+      <p class="code" style="font-size:22px;margin-top:8px;">tail -f .../fast.log</p>
+      <p style="font-size:25px;"><b>46 alertas</b> <span class="mono">LAB G7</span> (SID 1000010–13).</p>
+    </div>
+    <div class="point">
+      <div class="n">3</div>
+      <h3 style="margin-top:8px;">SIEM · Wazuh</h3>
+      <p class="muted" style="font-size:27px;">Dashboard :8443</p>
+      <p class="code" style="font-size:22px;margin-top:8px;">Threat Hunting<br>agent.name=gateway</p>
+      <p style="font-size:26px;">Correlação, Rule ID, timeline.</p>
+    </div>
+  </div>
+
+  <div class="card card-cyan" style="margin-top:40px;">
+    <p style="font-size:30px;"><b>Coleta automática:</b> <span class="mono">sudo /opt/lab-g7/collect_evidence.sh</span>
+    no gateway gera uma pasta com timestamp cruzando os três pontos — pronto para o relatório (rubrica D2).</p>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    2 min. O diferencial do nosso lab e ter TRES pontos, nao dois. Firewall (nftables):
+    contadores e DROPs no log do kernel. IDS/IPS (Suricata): as assinaturas LAB G7.
+    SIEM (Wazuh): correlaciona e da Rule ID e timeline. O script collect_evidence.sh junta
+    os tres com timestamp — e o que mais pesa na nota (D2, 30 pontos). Na arguicao, a banca
+    pode pedir para localizar um alerta especifico: saiba navegar ate ele.
+  </aside>
+</section>

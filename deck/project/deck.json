@@ -1,0 +1,39 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T12:00:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "G7 - Exfiltracao Detectavel",
+  "order": [
+    "cover",
+    "vulnerabilidade",
+    "como-funciona",
+    "ataque-lab",
+    "demonstracao",
+    "tres-pontos",
+    "correlacao",
+    "mitigacao",
+    "conclusao",
+    "encerramento"
+  ],
+  "sections": {
+    "s1": { "description": "Capa: grupo, tematica e categoria MITRE/CWE", "start": "cover" },
+    "s2": { "description": "A vulnerabilidade: o que e e por que funciona", "start": "vulnerabilidade" },
+    "s3": { "description": "O ataque no nosso lab: origem, caminho e alvo", "start": "ataque-lab" },
+    "s4": { "description": "Demonstracao: execucao e alertas nos tres pontos", "start": "demonstracao" },
+    "s5": { "description": "Correlacao das evidencias", "start": "correlacao" },
+    "s6": { "description": "Mitigacao implementada e a prova", "start": "mitigacao" },
+    "s7": { "description": "Conclusao e licoes", "start": "conclusao" }
+  },
+  "faces": {
+    "ibm-plex-sans": {
+      "family": "IBM Plex Sans",
+      "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

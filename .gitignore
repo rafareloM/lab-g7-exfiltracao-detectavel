@@ -1,0 +1,20 @@
+# === Segredos / credenciais (NUNCA versionar) ===
+# As credenciais do Learner Lab ficam em ~/.aws/credentials, fora do repo.
+*.pem
+*.key
+.env
+credentials
+
+# === Terraform: estado e cache ===
+# O estado tem IPs/IDs e NÃO deve ser compartilhado; cada um gera o seu.
+terraform/.terraform/
+terraform/.terraform.lock.hcl.backup
+*.tfstate
+*.tfstate.*
+crash.log
+
+# terraform.tfvars tem o SEU IP público -> cada um cria o seu a partir do .example
+terraform.tfvars
+
+# === Logs e saídas de execução ===
+*.log

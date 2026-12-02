@@ -1,0 +1,182 @@
+==============================================================
+ G7 - COLETA DE EVIDENCIAS (gateway)   2026-12-02 17:38:32+0000
+ Saida: /opt/lab-g7/evidence/gw-20261202-173832
+==============================================================
+
+Resumo rapido:
+  DNS-EGRESS-DROP (contagem no kernel log): 0
+  ICMP-RATE-DROP  (contagem no kernel log): 0
+  Alertas G7 no fast.log:                   23
+
+Evidencias em: /opt/lab-g7/evidence/gw-20261202-173832
+total 32
+-rw-r--r-- 1 root root   80 Dec  2 17:38 1-kernel-drops.txt
+-rw-r--r-- 1 root root  975 Dec  2 17:38 1-nftables-ruleset.txt
+-rw-r--r-- 1 root root 3334 Dec  2 17:38 2-suricata-alerts-g7.json
+-rw-r--r-- 1 root root 4200 Dec  2 17:38 2-suricata-dns.json
+-rw-r--r-- 1 root root 4693 Dec  2 17:38 2-suricata-fast.txt
+-rw-r--r-- 1 root root  298 Dec  2 17:38 3-wazuh-info.txt
+=================== EVIDENCE DIR: /opt/lab-g7/evidence/gw-20261202-173832 ===================
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/1-kernel-drops.txt
+### Linhas de bloqueio no log do kernel (ultimas 80) - 2026-12-02 17:38:32+0000
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/1-nftables-ruleset.txt
+### DATA: 2026-12-02 17:38:32+0000
+### === nft list ruleset (com contadores) ===
+table inet filter {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		iifname "ens7" accept
+		iifname "ens6" ip daddr 10.0.2.30 tcp dport { 1514, 1515 } accept
+		iifname "ens6" oifname "ens7" log prefix "DMZ-LAN-DROP " drop
+		iifname "ens6" oifname "ens5" accept
+		iifname "ens5" ip daddr 10.0.1.20 tcp dport 80 accept
+		iifname "ens5" ip daddr 10.0.2.30 tcp dport 443 accept
+		log prefix "FWD-DROP "
+	}
+
+	chain ips {
+		type filter hook forward priority filter + 10; policy accept;
+		queue flags bypass to 0
+	}
+}
+table ip nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "ens5" tcp dport 80 dnat to 10.0.1.20:80
+		iifname "ens5" tcp dport 8443 dnat to 10.0.2.30:443
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "ens5" masquerade
+	}
+}
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/2-suricata-alerts-g7.json
+{"time":"2026-12-02T17:27:57.292154+0000","src":"10.0.2.20","dst":null,"sid":1000012,"sig":"LAB G7 - ICMP with large payload (covert channel)"}
+{"time":"2026-12-02T17:27:59.092494+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:01.092521+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:03.100181+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:05.111308+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:07.111279+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:28:07.311277+0000","src":"10.0.2.20","dst":null,"sid":1000012,"sig":"LAB G7 - ICMP with large payload (covert channel)"}
+{"time":"2026-12-02T17:28:09.119299+0000","src":"10.0.2.20","dst":null,"sid":1000013,"sig":"LAB G7 - High rate of ICMP echo (covert/flood)"}
+{"time":"2026-12-02T17:36:50.150606+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.206484+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.263411+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.320356+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:50.377666+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:36:51.803699+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:53.515739+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:55.225581+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:56.937673+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:36:58.647639+0000","src":"10.0.2.20","dst":null,"sid":1000011,"sig":"LAB G7 - High rate of DNS queries (possible exfiltration)"}
+{"time":"2026-12-02T17:37:00.188383+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.245355+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.302351+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.359712+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+{"time":"2026-12-02T17:37:00.416360+0000","src":"10.0.2.20","dst":null,"sid":1000010,"sig":"LAB G7 - Possible DNS tunneling (long query name)"}
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/2-suricata-dns.json
+{"time":"2026-12-02T17:36:58.134381+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.191505+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.248422+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.305357+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.362812+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.419383+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.476361+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.533425+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.590383+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.647639+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.704429+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.761422+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.818351+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.875442+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.932607+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:58.989363+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.046366+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.103414+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.160377+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.217641+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.274446+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.331517+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.388396+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.445462+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.502722+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.559425+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.616366+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.673471+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.730367+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.787752+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.844370+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.901395+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:36:59.958415+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.015709+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.073229+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.131523+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.188383+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.245355+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.302351+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.359712+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.416360+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.473349+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.530320+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.587413+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.644650+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.701356+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.758386+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.815412+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.872389+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.929587+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:00.986362+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.043579+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.100394+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.157413+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.214731+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.271491+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.328371+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.385509+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.443464+0000","src":"10.0.2.20","q":null}
+{"time":"2026-12-02T17:37:01.501274+0000","src":"10.0.2.20","q":null}
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/2-suricata-fast.txt
+### fast.log (ultimas 120) - 2026-12-02 17:38:32+0000
+12/02/2026-17:27:57.292154  [**] [1:1000012:1] LAB G7 - ICMP with large payload (covert channel) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:27:59.092494  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:01.092521  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:03.100181  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:05.111308  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:07.111279  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:07.311277  [**] [1:1000012:1] LAB G7 - ICMP with large payload (covert channel) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:28:09.119299  [**] [1:1000013:1] LAB G7 - High rate of ICMP echo (covert/flood) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {ICMP} 10.0.2.20:8 -> 10.0.1.20:0
+12/02/2026-17:31:53.875402  [**] [1:2210054:1] SURICATA STREAM excessive retransmissions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 172.67.157.37:443 -> 10.0.2.30:58910
+12/02/2026-17:36:50.150606  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:50.206484  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:50.263411  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:50.320356  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:50.377666  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:51.803699  [**] [1:1000011:2] LAB G7 - High rate of DNS queries (possible exfiltration) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:53.515739  [**] [1:1000011:2] LAB G7 - High rate of DNS queries (possible exfiltration) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:55.225581  [**] [1:1000011:2] LAB G7 - High rate of DNS queries (possible exfiltration) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:56.937673  [**] [1:1000011:2] LAB G7 - High rate of DNS queries (possible exfiltration) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:36:58.647639  [**] [1:1000011:2] LAB G7 - High rate of DNS queries (possible exfiltration) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:37:00.188383  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:37:00.245355  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:37:00.302351  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:37:00.359712  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+12/02/2026-17:37:00.416360  [**] [1:1000010:2] LAB G7 - Possible DNS tunneling (long query name) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.0.2.20:0 -> 10.0.1.20:53
+
+----------------------------------------- /opt/lab-g7/evidence/gw-20261202-173832/3-wazuh-info.txt
+### Wazuh (SIEM) - 2026-12-02 17:38:32+0000
+Dashboard: https://<IP-publico-gateway>:8443  (DNAT 8443 -> 10.0.2.30:443)
+Filtre em Threat Hunting / Security Events por:
+  - agent.name = gateway
+  - data.src_ip = 10.0.2.20  (estacao-lan)
+  - rule.groups: suricata / ids
+Status do agente local:
+active
+
+=================== nft counters (resumo) ===================
+

@@ -1,0 +1,17 @@
+# =============================================================================
+# G7 - Regras locais do Suricata para deteccao de canais de saida
+# Anexar a /etc/suricata/rules/local.rules no gateway.
+# SIDs no range 1000010+ (o 1000001 ja e usado pela regra testmynids da Parte 2)
+# =============================================================================
+
+# --- DNS tunneling: nome de consulta anormalmente longo (nome inteiro >= 35 chars)
+alert dns any any -> any any (msg:"LAB G7 - Possible DNS tunneling (long query name)"; dns.query; pcre:"/^.{35,}/"; threshold:type limit, track by_src, count 5, seconds 10; classtype:bad-unknown; sid:1000010; rev:2;)
+
+# --- DNS tunneling: alto volume de consultas DNS "nao triviais" por origem (exfiltracao)
+alert dns any any -> any any (msg:"LAB G7 - High rate of DNS queries (possible exfiltration)"; dns.query; pcre:"/^.{20,}/"; threshold:type threshold, track by_src, count 30, seconds 10; classtype:bad-unknown; sid:1000011; rev:2;)
+
+# --- ICMP com payload grande (canal encoberto): dsize acima do ping normal (56B)
+alert icmp any any -> any any (msg:"LAB G7 - ICMP with large payload (covert channel)"; itype:8; dsize:>100; threshold:type both, track by_src, count 5, seconds 10; classtype:bad-unknown; sid:1000012; rev:1;)
+
+# --- ICMP em alto volume (flood / tunel): muitos echo-request por origem
+alert icmp any any -> any any (msg:"LAB G7 - High rate of ICMP echo (covert/flood)"; itype:8; threshold:type threshold, track by_src, count 50, seconds 10; classtype:bad-unknown; sid:1000013; rev:1;)

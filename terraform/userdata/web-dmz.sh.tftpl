@@ -1,0 +1,41 @@
+#!/bin/bash
+# =============================================================================
+# user-data do WEB-DMZ (10.0.1.20) - DVWA (porta 8080) + BunkerWeb WAF (porta 80)
+# Para o G7, o web-dmz serve como destino in-VPC do padrao anomalo (encaminhado
+# pelo gateway). DVWA/BunkerWeb nao sao criticos para o tema G7.
+# Log: /var/log/lab-g7-userdata.log
+# =============================================================================
+set -x
+exec > /var/log/lab-g7-userdata.log 2>&1
+echo "[lab-g7] web-dmz user-data INICIO $(date)"
+export DEBIAN_FRONTEND=noninteractive
+
+# espera NAT do gateway
+for i in $(seq 1 60); do
+  curl -s -m 5 https://checkip.amazonaws.com >/dev/null && break
+  sleep 10
+done
+
+apt-get update -y
+apt-get install -y docker.io
+systemctl enable --now docker
+
+# DVWA (app vulneravel) na 8080
+docker run -d --restart unless-stopped --name dvwa -p 8080:80 vulnerables/web-dvwa
+
+# BunkerWeb all-in-one como WAF/reverse-proxy na 80 -> DVWA
+# (confira a tag atual no quickstart oficial do BunkerWeb)
+docker run -d --name bunkerweb-aio --restart unless-stopped \
+  -v bw-storage:/data \
+  -p 80:8080/tcp \
+  -e MULTISITE=yes \
+  -e SERVER_NAME=www.lab.local \
+  -e "www.lab.local_USE_REVERSE_PROXY=yes" \
+  -e "www.lab.local_REVERSE_PROXY_HOST=http://${web_ip}:8080" \
+  -e "www.lab.local_REVERSE_PROXY_URL=/" \
+  -e USE_MODSECURITY=yes \
+  -e USE_MODSECURITY_CRS=yes \
+  bunkerity/bunkerweb-all-in-one:1.6.1 || \
+  echo "[lab-g7] BunkerWeb falhou; DVWA segue na 8080 (suficiente para o alvo do G7)"
+
+echo "[lab-g7] web-dmz user-data FIM $(date)"

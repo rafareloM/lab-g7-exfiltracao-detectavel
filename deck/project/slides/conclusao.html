@@ -1,0 +1,42 @@
+<section id="conclusao" data-transition="fade">
+  <p class="eyebrow">Conclusão e lições</p>
+  <h2>Detectar o padrão vale mais que esconder o conteúdo</h2>
+
+  <div class="row" style="margin-top:56px;">
+    <div class="card card-cyan">
+      <h3 style="color:var(--cyan);">O que provamos</h3>
+      <p>Um canal encoberto (DNS/ICMP) <b>funciona</b>, mas deixa um padrão claro:
+      <b>46 alertas</b> nos três pontos e <b>361 pacotes bloqueados</b> (200 DNS + 161 ICMP)
+      por uma regra de saída simples.</p>
+    </div>
+    <div class="card card-green">
+      <h3 style="color:var(--green);">Defesa de menor privilégio</h3>
+      <p>Permitir DNS só a resolvers autorizados e limitar ICMP corta o canal sem
+      quebrar o tráfego legítimo. Egress filtering é barato e eficaz.</p>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:36px;">
+    <div class="card">
+      <h3>Lições</h3>
+      <p class="muted" style="font-size:28px;">Correlacionar &gt; coletar isolado · o gateway é
+      o melhor ponto de observação · "permitido" ≠ "seguro".</p>
+    </div>
+    <div class="card">
+      <h3>Próximos passos</h3>
+      <p class="muted" style="font-size:28px;">Inspeção de entropia de DNS no Suricata ·
+      alerta de volume no Wazuh · estender a política a toda a saída.</p>
+    </div>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    1,5 min. Fechamento. A licao central: em exfiltracao por canal encoberto, esconder o
+    conteudo nao esconde o padrao — e o padrao e detectavel e bloqueavel. Mostramos o ciclo
+    completo: ataque, deteccao nos tres pontos, mitigacao testada de menor privilegio.
+    Egress filtering (DNS so a resolvers autorizados + rate-limit de ICMP) corta o canal sem
+    quebrar o legitimo. Esteja pronto para a arguicao: todos do grupo devem saber explicar
+    qualquer linha do script e justificar a escolha da mitigacao.
+  </aside>
+</section>

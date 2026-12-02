@@ -1,0 +1,55 @@
+<section id="mitigacao" data-transition="fade">
+  <p class="eyebrow">Mitigação implementada e testada</p>
+  <h2>Política de saída no nftables — e a prova</h2>
+
+  <div class="row" style="margin-top:44px;align-items:stretch;">
+    <div class="card" style="flex:1.1;">
+      <h3 style="color:var(--green);">Regra de saída (chain forward)</h3>
+      <p class="code" style="margin-top:16px;font-size:22px;">
+<span class="c"># DNS só p/ resolver autorizado</span><br>
+iifname LAN daddr <span class="g">10.0.0.2</span> udp dport 53 accept<br>
+iifname LAN udp dport 53 <span class="r">log "DNS-EGRESS-DROP" drop</span><br>
+<span class="c"># ICMP echo com rate-limit</span><br>
+iifname LAN icmp ... limit rate 10/s accept<br>
+iifname LAN icmp ... <span class="r">log "ICMP-RATE-DROP" drop</span>
+      </p>
+    </div>
+    <div class="col" style="flex:1;">
+      <div class="card card-green" style="flex:0;">
+        <h3 style="color:var(--green);">Prova medida (execução real)</h3>
+        <p class="mono" style="font-size:25px;margin-top:8px;line-height:1.7;">
+        DNS-EGRESS-DROP — <b>200</b> pacotes<br>
+        ICMP-RATE-DROP — <b>161</b> pacotes</p>
+        <p style="font-size:23px;margin-top:8px;">
+        DNS ao <span class="mono">10.0.0.2</span> <b>ainda resolve</b> (104.20.23.154);
+        DNS ao <span class="mono">10.0.1.20</span> → <b>timeout</b>. Menor privilégio comprovado.</p>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3 style="color:var(--amber);font-size:21px;">nft list ruleset (real · com contadores)</h3>
+        <p class="code" style="margin-top:8px;font-size:16px;line-height:1.55;">
+iif ens7 daddr 10.0.0.2 udp dport 53 <span class="g">counter pkts 0 accept</span><br>
+iif ens7 udp dport 53 <span class="r">counter pkts 200</span> log "DNS-EGRESS-DROP" drop<br>
+iif ens7 icmp echo limit 10/s <span class="g">counter pkts 159 accept</span><br>
+iif ens7 icmp echo <span class="r">counter pkts 161</span> log "ICMP-RATE-DROP" drop
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:32px;">
+    <span class="tag tag-red">antes: ataque passa · alertas disparam</span>
+    <span class="tag tag-green">depois: bloqueado + registrado · legítimo intacto</span>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    2 min. Aqui vem o que diferencia este projeto: a mitigacao nao e so proposta, e
+    APLICADA e TESTADA. Aplicamos apply_mitigation.sh, que insere a politica de saida no
+    nftables: DNS so para o resolver autorizado 10.0.0.2, o resto cai como DNS-EGRESS-DROP;
+    ICMP com rate-limit, excesso cai como ICMP-RATE-DROP. Repetimos o ataque e mostramos os
+    contadores subindo (verify_mitigation.sh). Ponto importante para a banca: o DNS legitimo
+    ao 10.0.0.2 continua funcionando — e menor privilegio, nao bloqueio cego. Isso cobre a
+    rubrica D3 (mitigacao comprovada no lab).
+  </aside>
+</section>

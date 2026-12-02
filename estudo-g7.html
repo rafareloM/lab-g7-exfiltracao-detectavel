@@ -1,0 +1,330 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Estudo G7 — Exfiltração Detectável</title>
+<style>
+  /* Layout: coluna única de leitura com bandas de seção; diagrama SVG no topo da arquitetura */
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --ink:#15181d; --muted:#5a6473;
+    --line:#dfe3ea; --accent:#2f6df0; --red:#d23f48; --amber:#c67b12;
+    --green:#1f9d57; --cyan:#0e8aa8; --code-bg:#f0f2f6; --code-ink:#1f2630;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --head:'Space Grotesk','Inter',system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0f1216; --panel:#171b21; --ink:#e8ebf0; --muted:#9aa5b4;
+    --line:#2a313b; --accent:#5b8cff; --red:#f0636c; --amber:#e0a94a;
+    --green:#49c47f; --cyan:#3db8d6; --code-bg:#11151b; --code-ink:#cdd6e2;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1216; --panel:#171b21; --ink:#e8ebf0; --muted:#9aa5b4;
+    --line:#2a313b; --accent:#5b8cff; --red:#f0636c; --amber:#e0a94a;
+    --green:#49c47f; --cyan:#3db8d6; --code-bg:#11151b; --code-ink:#cdd6e2;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+    padding-block:0}
+  h1,h2,h3{font-family:var(--head);text-wrap:balance;line-height:1.2;margin:0}
+  .hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));
+    padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:2.4rem}
+  .eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 .5rem}
+  .hero h1{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:700}
+  .hero p.lead{color:var(--muted);font-size:1.08rem;margin:.9rem 0 0;max-width:62ch}
+  .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.3rem}
+  .chip{font-size:.78rem;font-family:var(--mono);background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:.28rem .7rem;color:var(--muted)}
+  section.block{margin:2.2rem 0}
+  section.block>h2{font-size:1.5rem;font-weight:700;display:flex;align-items:baseline;gap:.6rem}
+  section.block>h2 .n{font-family:var(--mono);font-size:.95rem;color:var(--accent);
+    font-weight:600}
+  section.block>p{color:var(--ink);margin:.7rem 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:1.2rem 1.3rem;margin:1rem 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  @media (max-width:620px){.grid2{grid-template-columns:1fr}}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;font-size:.92rem}
+  .kv dt{font-family:var(--mono);color:var(--cyan);white-space:nowrap}
+  .kv dd{margin:0;color:var(--ink)}
+  code,.mono{font-family:var(--mono)}
+  pre{background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);
+    border-radius:10px;padding:.9rem 1rem;overflow-x:auto;font-family:var(--mono);
+    font-size:.82rem;line-height:1.55;margin:.8rem 0}
+  pre b{color:var(--ink)}
+  .t-red{color:var(--red)} .t-green{color:var(--green)} .t-amber{color:var(--amber)}
+  .t-cyan{color:var(--cyan)} .t-mut{color:var(--muted)}
+  .steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  .steps>li{position:relative;padding:0 0 1.3rem 2.6rem;counter-increment:s}
+  .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:1.9rem;
+    height:1.9rem;border-radius:50%;background:var(--accent);color:#fff;
+    font-family:var(--mono);font-size:.9rem;display:grid;place-items:center;font-weight:600}
+  .steps>li::after{content:"";position:absolute;left:.92rem;top:2rem;bottom:0;
+    width:2px;background:var(--line)}
+  .steps>li:last-child::after{display:none}
+  .steps h3{font-size:1.05rem;margin-bottom:.2rem}
+  .steps .when{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .finding{border-left:3px solid var(--green);padding-left:.9rem}
+  .callout{border-left:3px solid var(--amber);background:var(--panel);padding:.9rem 1.1rem;
+    border-radius:0 10px 10px 0;margin:1rem 0}
+  .callout h3{font-size:1rem;color:var(--amber);margin-bottom:.3rem}
+  svg.topo{width:100%;height:auto;max-width:100%;display:block;margin:.4rem 0 .2rem}
+  .foot{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);
+    margin-top:2.4rem;padding:1.4rem 0 2.6rem}
+  a{color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Grupo G7 · Segurança em Rede · CESAR School</p>
+    <h1>Canais de saída e exfiltração detectável</h1>
+    <p class="lead">Guia de estudo do laboratório: a arquitetura da infraestrutura na AWS,
+      o passo a passo do ataque simulado (DNS tunneling + canal encoberto ICMP) e tudo o
+      que foi detectado, bloqueado e correlacionado.</p>
+    <div class="meta">
+      <span class="chip">MITRE TA0010 · Exfiltration</span>
+      <span class="chip">CWE-200</span>
+      <span class="chip">AWS us-east-1 · Learner Lab</span>
+      <span class="chip">execução real · 2026-12-02</span>
+    </div>
+  </header>
+
+  <!-- ============ 1. ARQUITETURA ============ -->
+  <section class="block">
+    <h2><span class="n">01</span> Arquitetura da infraestrutura</h2>
+    <p>Uma VPC <code>10.0.0.0/16</code> com três sub-redes. Todo tráfego entre sub-redes é
+      forçado a passar pelo <strong>gateway</strong>, que é ao mesmo tempo roteador
+      (nftables/NAT), IDS/IPS (Suricata inline) e ponto de coleta. As rotas apontam para a
+      ENI do gateway e o <code>source_dest_check</code> das instâncias é desligado para
+      permitir o encaminhamento.</p>
+
+    <svg class="topo" viewBox="0 0 720 300" role="img"
+         aria-label="Topologia: estação na LAN atravessa o gateway até a DMZ; Wazuh na LAN">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" style="fill:var(--accent)"/>
+        </marker>
+      </defs>
+      <g style="font-family:var(--mono)" font-size="12">
+        <!-- subnet LAN -->
+        <rect x="8" y="30" width="210" height="240" rx="12" style="fill:none;stroke:var(--line)" stroke-width="1.5"/>
+        <text x="20" y="52" style="fill:var(--muted)">LAN · 10.0.2.0/24</text>
+        <!-- estacao -->
+        <rect x="30" y="70" width="166" height="62" rx="9" style="fill:var(--panel);stroke:var(--red)" stroke-width="1.6"/>
+        <text x="44" y="95" style="fill:var(--red)" font-weight="700">estacao-lan</text>
+        <text x="44" y="116" style="fill:var(--ink)">10.0.2.20 · atacante</text>
+        <!-- wazuh -->
+        <rect x="30" y="178" width="166" height="62" rx="9" style="fill:var(--panel);stroke:var(--green)" stroke-width="1.6"/>
+        <text x="44" y="203" style="fill:var(--green)" font-weight="700">wazuh (SIEM)</text>
+        <text x="44" y="224" style="fill:var(--ink)">10.0.2.30 · :8443</text>
+
+        <!-- gateway -->
+        <rect x="268" y="96" width="184" height="108" rx="12" style="fill:var(--panel);stroke:var(--cyan)" stroke-width="2"/>
+        <text x="286" y="124" style="fill:var(--cyan)" font-weight="700">gateway</text>
+        <text x="286" y="146" style="fill:var(--ink)">nftables + NAT</text>
+        <text x="286" y="164" style="fill:var(--ink)">Suricata (NFQUEUE)</text>
+        <text x="286" y="188" style="fill:var(--muted)">.0.10 / .1.10 / .2.10</text>
+
+        <!-- subnet DMZ -->
+        <rect x="502" y="30" width="210" height="240" rx="12" style="fill:none;stroke:var(--line)" stroke-width="1.5"/>
+        <text x="514" y="52" style="fill:var(--muted)">DMZ · 10.0.1.0/24</text>
+        <rect x="524" y="118" width="166" height="64" rx="9" style="fill:var(--panel);stroke:var(--line)" stroke-width="1.6"/>
+        <text x="538" y="144" style="fill:var(--ink)" font-weight="700">web-dmz</text>
+        <text x="538" y="165" style="fill:var(--ink)">10.0.1.20 · alvo</text>
+
+        <!-- arrows -->
+        <g style="fill:none;stroke:var(--accent)" stroke-width="2">
+          <line x1="196" y1="101" x2="262" y2="130" marker-end="url(#ar)"/>
+          <line x1="452" y1="150" x2="518" y2="150" marker-end="url(#ar)"/>
+          <line x1="262" y1="188" x2="198" y2="206" marker-end="url(#ar)"/>
+        </g>
+        <text x="210" y="250" style="fill:var(--muted)" font-size="11">evidências → Wazuh</text>
+      </g>
+    </svg>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.5rem">Instâncias</h3>
+        <dl class="kv">
+          <dt>gateway</dt><dd>roteador + IDS/IPS + coletor (3 ENIs)</dd>
+          <dt>estacao-lan</dt><dd>origem do ataque · 10.0.2.20</dd>
+          <dt>web-dmz</dt><dd>alvo in-VPC encaminhado · 10.0.1.20</dd>
+          <dt>wazuh</dt><dd>SIEM (Docker) · dashboard :8443</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.5rem">Decisões de projeto</h3>
+        <dl class="kv">
+          <dt>Terraform</dt><dd>VPC, sub-redes, ENIs, rotas, user-data</dd>
+          <dt>Learner Lab</dt><dd>reusa <code>vockey</code> + <code>LabInstanceProfile</code> (sem IAM novo)</dd>
+          <dt>Acesso</dt><dd>SSM Session Manager (sem IP público nas internas)</dd>
+          <dt>Escopo</dt><dd><strong>nada sai da VPC</strong> — alvos fixos in-VPC</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:1rem;margin-bottom:.4rem">Três pontos de detecção no gateway</h3>
+      <table>
+        <tr><th>Camada</th><th>Ferramenta</th><th>Evidência</th></tr>
+        <tr><td class="t-amber mono">Firewall</td><td>nftables</td>
+            <td>contadores da chain <code>forward</code> + DROP no log do kernel</td></tr>
+        <tr><td class="t-red mono">IDS/IPS</td><td>Suricata (inline NFQUEUE 0)</td>
+            <td>regras <code>LAB G7</code> SID 1000010–1000013 → <code>fast.log</code>/<code>eve.json</code></td></tr>
+        <tr><td class="t-green mono">SIEM</td><td>Wazuh</td>
+            <td>correlação, Rule ID, timeline (lê o <code>eve.json</code> do Suricata)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 2. PASSO A PASSO DO ATAQUE ============ -->
+  <section class="block">
+    <h2><span class="n">02</span> Passo a passo do ataque</h2>
+    <p>Rodado da <code>estacao-lan</code> (10.0.2.20) via <code>run_attack.sh</code>, com
+      intensidade moderada. Parâmetros reais: <code>DNS_COUNT=200 DNS_RATE=20
+      ICMP_COUNT=300 ICMP_RATE=30 ICMP_PAYLOAD=180</code>. Timestamps da execução de
+      2026-12-02 (UTC).</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Baseline <span class="when">17:26:09</span></h3>
+        <p>Ping e <code>dig</code> legítimos para confirmar conectividade: 20/20 pacotes ao
+          web-dmz, consultas ao resolver autorizado <code>10.0.0.2</code> com
+          <code>NOERROR</code>. Serve de linha de base "normal".</p>
+      </li>
+      <li>
+        <h3>DNS tunneling via scapy <span class="when">17:26:49 → 17:27:00</span></h3>
+        <p>200 consultas com <strong>subdomínios longos codificados em base32</strong> para
+          <code>10.0.1.20:53</code> (domínio <code>exfil.lab.local</code>). É o padrão
+          anômalo: nomes de query gigantes em alta taxa — a assinatura do túnel.</p>
+      </li>
+      <li>
+        <h3>DNS tunneling via dig <span class="when">17:27:21 → 17:27:36</span></h3>
+        <p>200 consultas ao resolver autorizado <code>10.0.0.2</code> — variante "realista".
+          Nota técnica: a AWS curto-circuita o DNS do <code>.2</code>, então esse caminho
+          não atravessa o gateway (importante na arguição).</p>
+      </li>
+      <li>
+        <h3>Canal encoberto ICMP via scapy <span class="when">17:27:57 → 17:28:09</span></h3>
+        <p>300 echo-requests com <strong>payload de 180 B</strong> carregando o "segredo",
+          e <strong>id ICMP aleatório por pacote</strong> — assim cada pacote é um fluxo
+          conntrack novo e o rate-limit avalia todos.</p>
+      </li>
+      <li>
+        <h3>Fim <span class="when">17:28:29 · G7 ATTACK END</span></h3>
+        <p>Log completo salvo na instância em <code>/opt/lab-g7/evidence/</code>. Em
+          seguida, no gateway, <code>collect_evidence.sh</code> cruza os três pontos.</p>
+      </li>
+    </ol>
+
+    <pre><span class="t-mut"># saída real da estação (resumo)</span>
+17:26:09 <b class="t-green">G7 ATTACK START</b>  origem=10.0.2.20  alvo=10.0.1.20
+17:26:49 FASE 2  DNS tunnel scapy → 10.0.1.20:53   <b>200</b> consultas
+17:27:21 FASE 3  DNS dig → resolver 10.0.0.2        <b>200</b> consultas
+17:27:57 FASE 4  ICMP covert → 10.0.1.20            <b>300</b> pacotes · 180B
+17:28:29 <b class="t-green">G7 ATTACK END</b></pre>
+  </section>
+
+  <!-- ============ 3. O QUE FOI ACHADO ============ -->
+  <section class="block">
+    <h2><span class="n">03</span> O que foi achado</h2>
+    <p>O ataque <strong>funciona</strong> como canal — mas deixa um padrão inconfundível. Na
+      fase <em>antes</em> (sem mitigação) o Suricata gerou <strong>46 alertas</strong>
+      <code>LAB G7</code>, todos com origem <code>10.0.2.20</code>.</p>
+
+    <table>
+      <tr><th>SID</th><th>Assinatura</th><th>Alertas</th></tr>
+      <tr><td class="num">1000010</td><td>DNS tunneling (query longa)</td><td class="num">20</td></tr>
+      <tr><td class="num">1000011</td><td>Alta taxa de consultas DNS (exfiltração)</td><td class="num">10</td></tr>
+      <tr><td class="num">1000012</td><td>ICMP com payload grande (covert)</td><td class="num">4</td></tr>
+      <tr><td class="num">1000013</td><td>Alta taxa de ICMP echo</td><td class="num">12</td></tr>
+    </table>
+
+    <pre><span class="t-mut"># fast.log real (trechos)</span>
+17:27:57 [1:1000012] <span class="t-red">ICMP with large payload</span> {ICMP} 10.0.2.20:8 -&gt; 10.0.1.20
+17:36:50 [1:1000010] <span class="t-red">Possible DNS tunneling</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53
+17:36:51 [1:1000011] <span class="t-red">High rate of DNS queries</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53</pre>
+
+    <div class="panel finding">
+      <h3 style="font-size:1rem;margin-bottom:.4rem" class="t-green">Mitigação aplicada e testada (fase depois)</h3>
+      <p style="margin:.2rem 0">Política de saída no nftables (egress filtering), <strong>antes</strong>
+        do fast-path de conntrack. Repetido o ataque, os contadores sobem:</p>
+      <table>
+        <tr><th>Regra</th><th>Ação</th><th>Pacotes</th></tr>
+        <tr><td class="mono">DNS-EGRESS-DROP</td><td>DNS p/ destino não-autorizado → drop</td><td class="num">200</td></tr>
+        <tr><td class="mono">ICMP-RATE-DROP</td><td>ICMP echo acima do limite → drop</td><td class="num">161</td></tr>
+      </table>
+    </div>
+
+    <div class="callout">
+      <h3>Menor privilégio comprovado</h3>
+      <p style="margin:0"><code>dig @10.0.0.2 example.com</code> → <strong>resolve</strong>
+        (104.20.23.154, 172.66.147.243). <code>dig @10.0.1.20 example.com</code> →
+        <strong>timeout</strong>. O legítimo continua passando; só o túnel cai. Não é
+        bloqueio cego.</p>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:1rem;margin-bottom:.4rem">Correlação (um fluxo, três registros)</h3>
+      <table>
+        <tr><th>Ponto</th><th>Registro real</th></tr>
+        <tr><td class="t-red mono">Suricata</td>
+            <td class="mono">17:27:57 · sid 1000012 · ICMP 10.0.2.20 → 10.0.1.20</td></tr>
+        <tr><td class="t-amber mono">nftables</td>
+            <td class="mono">17:47:43 · ICMP-RATE-DROP · SRC=10.0.2.20 · pkts 161</td></tr>
+        <tr><td class="t-green mono">Wazuh</td>
+            <td class="mono">agent.name=gateway · data.src_ip=10.0.2.20 · groups: ids</td></tr>
+      </table>
+      <p style="margin:.5rem 0 0;font-size:.9rem" class="t-mut">O mesmo fluxo ICMP é
+        <strong>detectado</strong> (Suricata) e, após a mitigação, <strong>bloqueado</strong>
+        (nftables), com o SIEM correlacionando por origem.</p>
+    </div>
+  </section>
+
+  <!-- ============ 4. PARA A ARGUIÇÃO ============ -->
+  <section class="block">
+    <h2><span class="n">04</span> Pontos-chave para a arguição</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Por que o id ICMP aleatório?</h3>
+        <p style="margin:0;font-size:.93rem">Com id fixo, o conntrack colapsa tudo em um só
+          fluxo e o <code>ct established accept</code> deixa passar. Id aleatório + política
+          de saída antes do fast-path faz o rate-limit contar cada pacote.</p>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Por que o DNS legítimo não tem contador?</h3>
+        <p style="margin:0;font-size:.93rem">A AWS curto-circuita o DNS para o resolver
+          <code>10.0.0.2</code>; esse tráfego não passa pelo gateway. Por isso ele segue
+          resolvendo mesmo com o filtro ativo — o filtro barra o DNS dirigido a outros destinos.</p>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.4rem">Suricata inline (IPS)</h3>
+        <p style="margin:0;font-size:.93rem">Roda via <code>NFQUEUE 0</code> na chain
+          <code>ips</code> (priority 10). Vê o tráfego <em>encaminhado</em> porque o alvo é
+          in-VPC. Regras customizadas por <code>pcre</code> no tamanho da query e por
+          <code>dsize</code>/taxa no ICMP.</p>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:1rem;margin-bottom:.4rem">A tese do G7</h3>
+        <p style="margin:0;font-size:.93rem">Em exfiltração por canal encoberto,
+          <strong>esconder o conteúdo não esconde o padrão</strong>. O padrão é detectável
+          nos três pontos e bloqueável com egress filtering barato e de menor privilégio.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    G7 · Exfiltração detectável · dados da execução real de 2026-12-02 (AWS us-east-1,
+    Learner Lab). Evidências brutas em <code>harness/evidence/{antes,depois}/</code> e, nas
+    instâncias, em <code>/opt/lab-g7/evidence/</code>. Dashboard Wazuh: filtrar por
+    <code>data.src_ip: 10.0.2.20</code>.
+  </footer>
+</div>

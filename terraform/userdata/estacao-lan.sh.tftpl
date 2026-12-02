@@ -1,0 +1,45 @@
+#!/bin/bash
+# =============================================================================
+# user-data da ESTACAO-LAN (10.0.2.20) - origem dos ataques do G7.
+# Instala ferramentas e grava os scripts de ataque em /opt/lab-g7/attack.
+# Log: /var/log/lab-g7-userdata.log
+# =============================================================================
+set -x
+exec > /var/log/lab-g7-userdata.log 2>&1
+echo "[lab-g7] estacao-lan user-data INICIO $(date)"
+export DEBIAN_FRONTEND=noninteractive
+
+# espera o gateway rotear/NAT antes de instalar pacotes
+for i in $(seq 1 60); do
+  curl -s -m 5 https://checkip.amazonaws.com >/dev/null && break
+  sleep 10
+done
+
+apt-get update -y
+apt-get install -y python3 python3-scapy dnsutils tcpdump nmap netcat-openbsd hping3 iputils-ping coreutils
+
+mkdir -p /opt/lab-g7/attack /opt/lab-g7/evidence
+
+cat > /opt/lab-g7/attack/env.sh <<'ENVEOF'
+${env_sh}
+ENVEOF
+cat > /opt/lab-g7/attack/00-baseline.sh <<'BASEEOF'
+${baseline_sh}
+BASEEOF
+cat > /opt/lab-g7/attack/dns_tunnel.py <<'DNSPYEOF'
+${dns_tunnel_py}
+DNSPYEOF
+cat > /opt/lab-g7/attack/dns_tunnel_dig.sh <<'DNSDIGEOF'
+${dns_tunnel_dig_sh}
+DNSDIGEOF
+cat > /opt/lab-g7/attack/icmp_covert.py <<'ICMPEOF'
+${icmp_covert_py}
+ICMPEOF
+cat > /opt/lab-g7/attack/run_attack.sh <<'RUNEOF'
+${run_attack_sh}
+RUNEOF
+
+chmod +x /opt/lab-g7/attack/*.sh /opt/lab-g7/attack/*.py
+chown -R ubuntu:ubuntu /opt/lab-g7
+
+echo "[lab-g7] estacao-lan user-data FIM $(date)"

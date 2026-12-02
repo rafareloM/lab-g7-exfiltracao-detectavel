@@ -1,0 +1,127 @@
+#!/bin/bash
+# =============================================================================
+# user-data do GATEWAY - roteamento, NAT, nftables, Suricata (IPS/NFQUEUE),
+# regras G7 e agente Wazuh. Gerado pelo Terraform (templatefile).
+# Log: /var/log/lab-g7-userdata.log
+# =============================================================================
+set -x
+exec > /var/log/lab-g7-userdata.log 2>&1
+echo "[lab-g7] gateway user-data INICIO $(date)"
+export DEBIAN_FRONTEND=noninteractive
+
+# ---- 0) espera internet (gateway tem IP publico via IGW) --------------------
+for i in $(seq 1 30); do
+  curl -s -m 5 https://checkip.amazonaws.com >/dev/null && break
+  sleep 5
+done
+
+# ---- 1) encaminhamento de pacotes ------------------------------------------
+echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-gateway.conf
+sysctl --system
+
+# ---- 2) enderecos das ENIs DMZ/LAN (aparecem apos o attach do Terraform) ----
+cat > /etc/netplan/60-lab.yaml <<'NETEOF'
+network:
+  version: 2
+  ethernets:
+    ens6:
+      addresses: [10.0.1.10/24]
+    ens7:
+      addresses: [10.0.2.10/24]
+NETEOF
+chmod 600 /etc/netplan/60-lab.yaml
+# espera as interfaces secundarias surgirem e aplica
+for i in $(seq 1 60); do
+  if ip link show ens6 >/dev/null 2>&1 && ip link show ens7 >/dev/null 2>&1; then
+    netplan apply; sleep 3; break
+  fi
+  sleep 5
+done
+
+# ---- 3) pacotes base --------------------------------------------------------
+apt-get update -y
+apt-get install -y nftables jq software-properties-common curl gnupg
+
+# ---- 4) arquivos do laboratorio em /opt/lab-g7 ------------------------------
+mkdir -p /opt/lab-g7/mitigation /opt/lab-g7/evidence
+
+cat > /etc/nftables.conf <<'NFTBASEEOF'
+${nft_base}
+NFTBASEEOF
+cp /etc/nftables.conf /opt/lab-g7/mitigation/nftables-base.conf
+
+cat > /opt/lab-g7/mitigation/nftables-g7-mitigated.conf <<'NFTMITEOF'
+${nft_mitigated}
+NFTMITEOF
+sed -i "s/define RESOLVER = .*/define RESOLVER = ${authorized_resolver}/" \
+  /opt/lab-g7/mitigation/nftables-g7-mitigated.conf
+
+cat > /opt/lab-g7/collect_evidence.sh <<'COLLECTEOF'
+${collect_evidence}
+COLLECTEOF
+cat > /opt/lab-g7/mitigation/apply_mitigation.sh <<'APPLYEOF'
+${apply_mitigation}
+APPLYEOF
+cat > /opt/lab-g7/mitigation/revert_mitigation.sh <<'REVERTEOF'
+${revert_mitigation}
+REVERTEOF
+cat > /opt/lab-g7/mitigation/verify_mitigation.sh <<'VERIFYEOF'
+${verify_mitigation}
+VERIFYEOF
+chmod +x /opt/lab-g7/collect_evidence.sh /opt/lab-g7/mitigation/*.sh
+
+# ---- 5) Suricata (IPS inline via NFQUEUE 0) ---------------------------------
+add-apt-repository -y ppa:oisf/suricata-stable
+apt-get update -y
+apt-get install -y suricata
+suricata-update || true
+
+# HOME_NET da VPC
+sed -i 's|HOME_NET:.*|HOME_NET: "[10.0.0.0/16]"|' /etc/suricata/suricata.yaml
+# inclui local.rules
+grep -q '/etc/suricata/rules/local.rules' /etc/suricata/suricata.yaml || \
+  sed -i '/rule-files:/a\  - /etc/suricata/rules/local.rules' /etc/suricata/suricata.yaml
+
+mkdir -p /etc/suricata/rules
+cat > /etc/suricata/rules/local.rules <<'RULEEOF'
+drop http any any -> any any (msg:"LAB - bloqueio testmynids"; http.host; content:"testmynids.org"; sid:1000001; rev:1;)
+${suricata_g7_rules}
+RULEEOF
+
+# roda lendo a fila 0 em vez de uma interface
+mkdir -p /etc/systemd/system/suricata.service.d
+cat > /etc/systemd/system/suricata.service.d/override.conf <<'SUREOF'
+[Service]
+Type=simple
+PIDFile=
+ExecStart=
+ExecStart=/usr/bin/suricata -c /etc/suricata/suricata.yaml -q 0
+SUREOF
+systemctl daemon-reload
+
+# ---- 6) aplica nftables base e sobe os servicos -----------------------------
+nft -c -f /etc/nftables.conf && nft -f /etc/nftables.conf
+systemctl enable --now nftables
+systemctl restart suricata
+systemctl enable suricata
+
+# ---- 7) agente Wazuh (opcional) --------------------------------------------
+ENABLE_WAZUH="${enable_wazuh}"
+if [ "$ENABLE_WAZUH" = "true" ]; then
+  curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor \
+    | tee /usr/share/keyrings/wazuh.gpg >/dev/null
+  echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" \
+    > /etc/apt/sources.list.d/wazuh.list
+  apt-get update -y
+  WAZUH_MANAGER="${wazuh_manager_ip}" apt-get install -y wazuh-agent || true
+  # garante o endereco do manager e adiciona o eve.json do Suricata ao FIM
+  sed -i "s|<address>.*</address>|<address>${wazuh_manager_ip}</address>|" /var/ossec/etc/ossec.conf || true
+  if ! grep -q 'suricata/eve.json' /var/ossec/etc/ossec.conf; then
+    sed -i 's|</ossec_config>|  <localfile>\n    <log_format>json</log_format>\n    <location>/var/log/suricata/eve.json</location>\n  </localfile>\n</ossec_config>|' /var/ossec/etc/ossec.conf
+  fi
+  systemctl daemon-reload
+  systemctl enable wazuh-agent
+  systemctl restart wazuh-agent || true
+fi
+
+echo "[lab-g7] gateway user-data FIM $(date)"

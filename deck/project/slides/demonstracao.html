@@ -1,0 +1,59 @@
+<section id="demonstracao" data-transition="fade">
+  <p class="eyebrow">Demonstração · estado "antes"</p>
+  <h2>Disparar o ataque e ver os alertas surgirem</h2>
+
+  <div class="row" style="margin-top:48px;align-items:stretch;">
+    <div class="col" style="flex:1.05;">
+      <div class="card" style="flex:0;">
+        <h3 style="color:var(--red);">Na estação (Session Manager)</h3>
+        <p class="code" style="margin-top:18px;font-size:25px;">
+<span class="c"># origem = 10.0.2.20</span><br>
+cd /opt/lab-g7/attack<br>
+sudo ./run_attack.sh<br>
+<span class="c"># baseline + DNS tunnel + ICMP covert</span>
+        </p>
+      </div>
+      <div class="card" style="flex:0;">
+        <h3 style="color:var(--cyan);">No gateway (monitores)</h3>
+        <p class="code" style="margin-top:18px;font-size:25px;">
+sudo tail -f /var/log/suricata/fast.log<br>
+sudo journalctl -k -f | grep -E <span class="g">"DROP|RATE"</span>
+        </p>
+      </div>
+    </div>
+    <div class="col" style="flex:1;">
+      <div class="card card-green" style="flex:0;">
+        <h3 style="color:var(--cyan);">Resultado medido (execução real)</h3>
+        <p style="font-size:24px;margin-top:8px;">
+        <b>46 alertas “LAB G7”</b> · origem <span class="mono">10.0.2.20</span></p>
+        <p class="mono" style="font-size:22px;margin-top:8px;line-height:1.7;">
+        SID 1000010 (DNS longo) — <b>20</b><br>
+        SID 1000011 (DNS em rajada) — <b>10</b><br>
+        SID 1000012 (ICMP payload grande) — <b>4</b><br>
+        SID 1000013 (ICMP em rajada) — <b>12</b></p>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3 style="color:var(--amber);font-size:22px;">/var/log/suricata/fast.log (real)</h3>
+        <p class="code" style="margin-top:8px;font-size:15px;line-height:1.55;">
+17:27:57 [1:1000012:1] <span class="r">ICMP large payload</span> {ICMP} 10.0.2.20:8 -&gt; 10.0.1.20<br>
+17:27:59 [1:1000013:1] <span class="r">High rate of ICMP echo</span> {ICMP} 10.0.2.20:8 -&gt; 10.0.1.20<br>
+17:36:50 [1:1000010:2] <span class="r">Possible DNS tunneling</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53<br>
+17:36:50 [1:1000010:2] <span class="r">Possible DNS tunneling</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53<br>
+17:36:51 [1:1000011:2] <span class="r">High rate of DNS queries</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53<br>
+17:37:00 [1:1000010:2] <span class="r">Possible DNS tunneling</span> {UDP} 10.0.2.20 -&gt; 10.0.1.20:53
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    5 min (o coracao da apresentacao). Pode ser ao vivo ou gravado. Rode run_attack.sh na
+    estacao e mostre, nos monitores do gateway, os alertas "LAB G7" aparecendo no
+    fast.log em tempo real. Troque o placeholder pelo seu print real, com timestamp
+    visivel (rode date antes) e o IP 10.0.2.20 na origem. Se for ao vivo, tenha a sessao
+    do Learner Lab aberta e testada antes. Dica: separe as fases por ~20s para o Suricata
+    registrar padroes distintos.
+  </aside>
+</section>

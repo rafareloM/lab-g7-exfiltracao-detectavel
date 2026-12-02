@@ -1,0 +1,11 @@
+# Copie para terraform.tfvars e ajuste.
+# Descubra seu IP em https://checkip.amazonaws.com e acrescente /32.
+my_ip_cidr = "SEU.IP.PUBLICO.AQUI/32"
+
+# Opcionais (ja tem default):
+# region              = "us-east-1"
+# az                  = "us-east-1a"
+# key_name            = "vockey"
+# instance_profile    = "LabInstanceProfile"
+# authorized_resolver = "10.0.0.2"
+# enable_wazuh        = true

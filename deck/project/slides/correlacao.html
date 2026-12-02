@@ -1,0 +1,45 @@
+<section id="correlacao" data-transition="fade">
+  <p class="eyebrow">Correlação das evidências</p>
+  <h2>Um evento, três registros — causa e efeito</h2>
+
+  <table class="tbl" style="margin-top:48px;">
+    <tr>
+      <th style="width:22%;">Ponto</th>
+      <th style="width:40%;">O que mostrar (com timestamp)</th>
+      <th style="width:38%;">Sua evidência</th>
+    </tr>
+    <tr>
+      <td class="mono" style="color:var(--amber);">nftables</td>
+      <td>Linha <span class="mono">DROP</span> com <span class="mono">SRC=10.0.2.20</span> + contador da regra</td>
+      <td class="mono" style="font-size:17px;">17:47:43 <span style="color:var(--red);">ICMP-RATE-DROP</span><br>SRC=10.0.2.20 DST=10.0.1.20 · <b>pkts 161</b></td>
+    </tr>
+    <tr>
+      <td class="mono" style="color:var(--red);">Suricata</td>
+      <td>Alerta <span class="mono">LAB G7 ...</span>, SID + <span class="mono">src_ip</span></td>
+      <td class="mono" style="font-size:17px;">17:27:57 <span style="color:var(--red);">sid 1000012</span><br>ICMP 10.0.2.20 → 10.0.1.20</td>
+    </tr>
+    <tr>
+      <td class="mono" style="color:var(--green);">Wazuh</td>
+      <td>Evento correlacionado, Rule ID e horário na timeline</td>
+      <td class="mono" style="font-size:17px;">agent.name=gateway<br>data.src_ip=10.0.2.20 · groups: ids</td>
+    </tr>
+  </table>
+
+  <div class="card card-cyan" style="margin-top:44px;">
+    <h3 style="color:var(--cyan);">A tese do G7</h3>
+    <p>O mesmo fluxo ICMP de <span class="mono">10.0.2.20</span> → <span class="mono">10.0.1.20</span>
+    é <b>detectado</b> pelo Suricata (sid 1000012) e, após a mitigação, <b>bloqueado</b>
+    pelo nftables (ICMP-RATE-DROP, 161 pacotes) — e correlacionado no Wazuh.
+    Uma só ação, três registros: causa→efeito, não só "a ferramenta rodou".</p>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    2 min. Aqui esta o ouro da avaliacao. Pegue UM evento — por exemplo uma rajada de DNS
+    longo as HH:MM:SS — e mostre ele nas tres camadas no mesmo horario: o DROP/visto no
+    nftables, o alerta no Suricata com o SID, e o evento correlacionado no Wazuh com Rule
+    ID. Alinhe os timestamps. Substitua as celulas [ print ... ] pelas suas capturas
+    reais. Isso responde diretamente a rubrica D2 (correlacao dos tres pontos).
+  </aside>
+</section>

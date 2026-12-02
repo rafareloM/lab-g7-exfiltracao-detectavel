@@ -1,0 +1,43 @@
+
+########## [2026-12-02 17:45:49+0000] G7 ATTACK START  origem=10.0.2.20  alvo-padrao=10.0.1.20 ##########
+Parametros: DNS_COUNT=200 DNS_RATE=20 ICMP_COUNT=300 ICMP_RATE=30 ICMP_PAYLOAD=180
+
+########## [2026-12-02 17:45:49+0000] FASE 1 - Baseline ##########
+[2026-12-02 17:45:49+0000] Baseline -> /opt/lab-g7/evidence/baseline-20261202-174549
+=== DATA/HORA ===
+2026-12-02 17:45:49+0000
+=== ORIGEM (estacao-lan) ===
+10.0.2.20 
+=== PING baseline p/ web-dmz (10.0.1.20) ===
+
+--- 10.0.1.20 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 19418ms
+rtt min/avg/max/mdev = 0.801/1.360/9.944/1.969 ms
+=== DIG baseline p/ resolver autorizado (10.0.0.2) ===
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 7017
+;; Query time: 1 msec
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13891
+;; Query time: 49 msec
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2993
+;; Query time: 3 msec
+[2026-12-02 17:46:09+0000] Baseline salvo em /opt/lab-g7/evidence/baseline-20261202-174549/baseline.txt
+
+########## [2026-12-02 17:46:29+0000] FASE 2 - DNS tunneling (scapy) -> 10.0.1.20:53  (padrao anomalo encaminhado) ##########
+[2026-12-02 17:46:29+0000] INICIO DNS tunnel -> 10.0.1.20:53  dominio=exfil.lab.local
+[2026-12-02 17:46:29+0000] consultas=200 taxa=20.0/s origem=10.0.2.20
+[2026-12-02 17:46:41+0000] FIM DNS tunnel: 200 consultas enviadas a 10.0.1.20
+[2026-12-02 17:46:41+0000] Dica: no gateway rode  sudo tail /var/log/suricata/fast.log
+
+########## [2026-12-02 17:47:01+0000] FASE 3 - DNS tunneling (dig) -> resolver autorizado 10.0.0.2 (realista) ##########
+[2026-12-02 17:47:01+0000] INICIO dns_tunnel_dig -> resolver 10.0.0.2  (200 consultas)
+[2026-12-02 17:47:16+0000] FIM dns_tunnel_dig: 200 consultas ao resolver 10.0.0.2
+
+########## [2026-12-02 17:47:36+0000] FASE 4 - Canal encoberto ICMP (scapy) -> 10.0.1.20 ##########
+[2026-12-02 17:47:36+0000] INICIO ICMP covert -> 10.0.1.20  pacotes=300 payload=180B taxa=30.0/s
+[2026-12-02 17:47:48+0000] FIM ICMP covert: 300 pacotes enviados a 10.0.1.20
+[2026-12-02 17:47:48+0000] Dica: no gateway rode  sudo tail /var/log/suricata/fast.log
+
+########## [2026-12-02 17:48:09+0000] G7 ATTACK END ##########
+Log desta execucao: /opt/lab-g7/evidence/attack-20261202-174549.log
+>>> Agora, NO GATEWAY, rode:  sudo /opt/lab-g7/collect_evidence.sh
+

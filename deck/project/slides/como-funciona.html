@@ -1,0 +1,46 @@
+<section id="como-funciona" data-transition="fade">
+  <p class="eyebrow">Como funciona · anatomia do canal</p>
+  <h2>Os dados viajam escondidos no que é "permitido"</h2>
+
+  <div class="row" style="margin-top:56px;align-items:stretch;">
+    <div class="col" style="flex:1;">
+      <div class="card card-red" style="flex:0;">
+        <h3 style="color:var(--red);">Túnel DNS — a consulta</h3>
+        <p class="code" style="margin-top:20px;font-size:24px;">
+<span class="c"># "segredo" -&gt; base32 -&gt; subdomínio longo</span><br>
+nnsxs<span class="y">...</span>w3zs.s0042.<span class="g">exfil.lab.local</span><br>
+<span class="c"># 200 consultas em sequência, nomes longos</span>
+        </p>
+      </div>
+    </div>
+    <div class="col" style="flex:1;">
+      <div class="card card-red" style="flex:0;">
+        <h3 style="color:var(--red);">ICMP — o payload</h3>
+        <p class="code" style="margin-top:20px;font-size:24px;">
+<span class="c"># echo-request com 180 B de payload</span><br>
+IP/ICMP(type=8)/<span class="y">Raw</span>(load=<span class="g">"G7-COVERT|..."</span>)<br>
+<span class="c"># dsize &gt; 100 = acima do ping normal (56 B)</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-cyan" style="margin-top:36px;">
+    <h3 style="color:var(--cyan);">A assinatura que delata</h3>
+    <div class="row" style="margin-top:18px;">
+      <p style="flex:1;"><b class="mono">1º label &gt; 50 chars</b><br><span class="muted">nome DNS anormalmente longo</span></p>
+      <p style="flex:1;"><b class="mono">&gt; 50 consultas/10 s</b><br><span class="muted">volume fora da curva por origem</span></p>
+      <p style="flex:1;"><b class="mono">ICMP dsize &gt; 100</b><br><span class="muted">payload grande = canal encoberto</span></p>
+    </div>
+  </div>
+
+  <p class="footer">G7 · Exfiltração detectável</p>
+  <p class="pagenum"></p>
+  <aside>
+    Complemento da vulnerabilidade. Mostre a consulta DNS: o "segredo" vira base32 e
+    entra como subdominio. No ICMP, os dados vao no Raw/payload, deixando o pacote maior
+    que um ping normal (56 bytes). Essas tres caracteristicas — label longo, alto volume,
+    payload grande — sao exatamente as assinaturas que as regras do Suricata (SID
+    1000010 a 1000013) procuram. E a ponte para a demonstracao.
+  </aside>
+</section>
